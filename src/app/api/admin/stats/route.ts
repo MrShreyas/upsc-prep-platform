@@ -35,7 +35,7 @@ export async function GET() {
     // 2. Average accuracy from parsed PDFs
     const { data: pdfsData } = await supabase
       .from('pdfs')
-      .select('accuracy_score, created_at, filename')
+      .select('accuracy_score, created_at, filename, status, total_questions, failed_questions')
       .order('created_at', { ascending: false });
 
     let parserAccuracy = 100.0;

@@ -251,7 +251,7 @@ export default function AdminDashboard() {
                     <TableBody>
                       {stats?.recentPdfs && stats.recentPdfs.length > 0 ? (
                         stats.recentPdfs.map((pdf) => (
-                          <TableRow key={pdf.id} className="border-slate-800/80 hover:bg-slate-900/20">
+                          <TableRow key={pdf.created_at} className="border-slate-800/80 hover:bg-slate-900/20">
                             <TableCell className="font-medium max-w-[200px] truncate">{pdf.filename}</TableCell>
                             <TableCell>
                               <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium uppercase tracking-wider ${

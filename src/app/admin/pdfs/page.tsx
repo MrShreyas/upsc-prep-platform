@@ -31,14 +31,11 @@ export default function AdminPdfs() {
   const { data: pdfs, isLoading } = useQuery<DBPdf[]>({
     queryKey: ['pdfs'],
     queryFn: async () => {
-      const res = await fetch('/api/admin/stats'); // Stats endpoint returns recent pdfs, but let's build custom get if needed
-      // However, stats API returns recentPdfs. Let's write full get helper.
       const response = await fetch('/api/admin/stats'); // Standard fetch or direct DB query
       const data = await response.json();
       return data.recentPdfs || [];
     },
   });
-
   // Upload Mutation
   const uploadMutation = useMutation({
     mutationFn: async (file: File) => {
@@ -219,7 +216,7 @@ export default function AdminPdfs() {
                   ))
                 ) : pdfs && pdfs.length > 0 ? (
                   pdfs.map((pdf) => (
-                    <TableRow key={pdf.id} className="border-slate-800/80 hover:bg-slate-900/10">
+                    <TableRow key={pdf.created_at} className="border-slate-800/80 hover:bg-slate-900/10">
                       <TableCell className="font-semibold flex items-center gap-3">
                         <FileText className="h-4 w-4 text-slate-400 shrink-0" />
                         <span className="max-w-[240px] truncate">{pdf.filename}</span>
