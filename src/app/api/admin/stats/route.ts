@@ -40,7 +40,7 @@ export async function GET() {
 
     let parserAccuracy = 100.0;
     if (pdfsData && pdfsData.length > 0) {
-      const sum = pdfsData.reduce((acc, curr) => acc + Number(curr.accuracy_score || 0), 0);
+      const sum = (pdfsData as any[]).reduce((acc, curr) => acc + Number(curr.accuracy_score || 0), 0);
       parserAccuracy = parseFloat((sum / pdfsData.length).toFixed(2));
     }
 

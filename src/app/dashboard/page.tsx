@@ -189,7 +189,7 @@ export default function UserDashboard() {
               <CardContent className="h-72">
                 {radarData.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
-                    <RadarChart cx="50%" cy="50%" radius="80%" data={radarData}>
+                    <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
                       <PolarGrid stroke="#334155" />
                       <PolarAngleAxis dataKey="subject" stroke="#94a3b8" fontSize={9} />
                       <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="#475569" fontSize={8} />

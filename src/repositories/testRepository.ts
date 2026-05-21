@@ -3,7 +3,7 @@ import { DBTest, DBTestAttempt, DBTestAnswer, QuestionWithOptions, TestAttemptDe
 
 export class TestRepository {
   private static getClient() {
-    return createSupabaseServerClient();
+    return createSupabaseServerClient() as any;
   }
 
   /**

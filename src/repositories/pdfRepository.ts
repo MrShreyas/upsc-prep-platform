@@ -3,13 +3,12 @@ import { DBPdf, DBParserLog } from '@/types';
 
 export class PDFRepository {
   private static getClient() {
-    return createSupabaseServerClient();
+    return createSupabaseServerClient() as any;
   }
 
   static async createPDF(filename: string, storagePath: string, userId: string | null): Promise<DBPdf> {
     const supabase = this.getClient();
-    const { data, error } = await supabase
-      .from('pdfs')
+    const { data, error } = await (supabase.from('pdfs') as any)
       .insert({
         filename,
         storage_path: storagePath,
@@ -25,8 +24,7 @@ export class PDFRepository {
 
   static async updateStatus(pdfId: string, status: 'pending' | 'processing' | 'parsed' | 'failed', errorLog?: string): Promise<DBPdf> {
     const supabase = this.getClient();
-    const { data, error } = await supabase
-      .from('pdfs')
+    const { data, error } = await (supabase.from('pdfs') as any)
       .update({
         status,
         error_log: errorLog || null,
@@ -41,8 +39,7 @@ export class PDFRepository {
 
   static async updateStats(pdfId: string, total: number, failed: number, accuracy: number): Promise<DBPdf> {
     const supabase = this.getClient();
-    const { data, error } = await supabase
-      .from('pdfs')
+    const { data, error } = await (supabase.from('pdfs') as any)
       .update({
         total_questions: total,
         failed_questions: failed,
@@ -69,8 +66,7 @@ export class PDFRepository {
 
   static async logParserEvent(pdfId: string, level: 'info' | 'warn' | 'error', stage: string, message: string, details?: any): Promise<DBParserLog> {
     const supabase = this.getClient();
-    const { data, error } = await supabase
-      .from('parser_logs')
+    const { data, error } = await (supabase.from('parser_logs') as any)
       .insert({
         pdf_id: pdfId,
         level,

@@ -40,7 +40,7 @@ export const useAuthStore = create<AuthState>((set) => ({
             user: {
               id: session.user.id,
               role: session.user.email === 'admin@upscprep.com' ? 'admin' : 'user',
-              full_name: session.user.email,
+              full_name: session.user.email ?? null,
               avatar_url: null,
               created_at: new Date().toISOString(),
               updated_at: new Date().toISOString(),

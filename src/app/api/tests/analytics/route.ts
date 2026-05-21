@@ -38,16 +38,19 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(emptyStats);
     }
 
+    // Normalize attempt records for type-safe processing
+    const attemptRecords = attempts as any[];
+
     // Calculate core metrics
-    const totalAttempts = attempts.length;
-    const scores = attempts.map(a => Number(a.score || 0));
+    const totalAttempts = attemptRecords.length;
+    const scores = attemptRecords.map(a => Number(a.score || 0));
     const averageScore = parseFloat((scores.reduce((acc, curr) => acc + curr, 0) / totalAttempts).toFixed(2));
     const highestScore = Math.max(...scores);
-    const timeSpentSeconds = attempts.reduce((acc, curr) => acc + Number(curr.time_spent_seconds || 0), 0);
+    const timeSpentSeconds = attemptRecords.reduce((acc, curr) => acc + Number(curr.time_spent_seconds || 0), 0);
 
     let totalCorrectAll = 0;
     let totalIncorrectAll = 0;
-    attempts.forEach(a => {
+    attemptRecords.forEach(a => {
       totalCorrectAll += a.total_correct || 0;
       totalIncorrectAll += a.total_incorrect || 0;
     });
@@ -57,7 +60,7 @@ export async function GET(req: NextRequest) {
       : 0;
 
     // 2. Fetch all answers for section analysis
-    const attemptIds = attempts.map(a => a.id);
+    const attemptIds = (attempts as any[]).map(a => a.id);
     const { data: answers, error: ansError } = await supabase
       .from('test_answers')
       .select(`
@@ -80,8 +83,9 @@ export async function GET(req: NextRequest) {
       timeSpent: number;
     }>();
 
-    for (const ans of answers || []) {
-      const q = ans.question as any;
+    const sectionAnswers = (answers || []) as any[];
+    for (const ans of sectionAnswers) {
+      const q = (ans as any).question as any;
       if (!q || !q.section) continue;
 
       const secId = q.section.id;
@@ -122,7 +126,7 @@ export async function GET(req: NextRequest) {
     });
 
     // 3. Formulate recent attempts (descending order)
-    const recentAttempts = [...attempts]
+    const recentAttempts = [...attemptRecords]
       .reverse()
       .slice(0, 5)
       .map(a => {
@@ -139,7 +143,7 @@ export async function GET(req: NextRequest) {
       });
 
     // 4. Formulate improvement trend (chronological)
-    const improvementTrend = attempts.map(a => {
+    const improvementTrend = attemptRecords.map(a => {
       const total = (a.total_correct || 0) + (a.total_incorrect || 0);
       const accuracy = total > 0 ? parseFloat((((a.total_correct || 0) / total) * 100).toFixed(2)) : 0;
       return {

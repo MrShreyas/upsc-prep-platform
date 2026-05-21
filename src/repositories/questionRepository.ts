@@ -3,7 +3,7 @@ import { DBQuestion, DBSection, QuestionWithOptions, ParsedMCQ } from '@/types';
 
 export class QuestionRepository {
   private static getClient() {
-    return createSupabaseServerClient();
+    return createSupabaseServerClient() as any;
   }
 
   /**
@@ -13,8 +13,7 @@ export class QuestionRepository {
     const supabase = this.getClient();
     
     // Attempt lookup
-    const { data: existing, error: findError } = await supabase
-      .from('sections')
+    const { data: existing, error: findError } = await (supabase.from('sections') as any)
       .select('*')
       .eq('name', name)
       .maybeSingle();
@@ -23,8 +22,7 @@ export class QuestionRepository {
     if (existing) return existing;
 
     // Create if missing
-    const { data: created, error: insertError } = await supabase
-      .from('sections')
+    const { data: created, error: insertError } = await (supabase.from('sections') as any)
       .insert({ name, description: `UPSC category: ${name}` })
       .select()
       .single();
@@ -44,8 +42,7 @@ export class QuestionRepository {
     const section = await this.getOrCreateSection(sectionName);
 
     // 1. Insert question base row
-    const { data: question, error: qError } = await supabase
-      .from('questions')
+    const { data: question, error: qError } = await (supabase.from('questions') as any)
       .insert({
         pdf_id: pdfId,
         section_id: section.id,
@@ -73,16 +70,14 @@ export class QuestionRepository {
       { question_id: question.id, option_letter: 'D' as const, option_text: parsed.options.D },
     ];
 
-    const { error: optError } = await supabase
-      .from('question_options')
+    const { error: optError } = await (supabase.from('question_options') as any)
       .insert(optionsData);
 
     if (optError) throw optError;
 
     // 3. If it needs review, insert a row in the review queue
     if (parsed.needsManualReview) {
-      await supabase
-        .from('review_queue')
+      await (supabase.from('review_queue') as any)
         .insert({
           question_id: question.id,
           flag_reason: parsed.flagReason || 'Parser confidence low',
@@ -104,8 +99,7 @@ export class QuestionRepository {
     const supabase = this.getClient();
     
     // We fetch questions that do not need manual review and are approved
-    let query = supabase
-      .from('questions')
+    let query = (supabase.from('questions') as any)
       .select('*, options:question_options(*), section:sections(*)')
       .eq('validation_status', 'approved')
       .eq('needs_manual_review', false);
@@ -137,8 +131,7 @@ export class QuestionRepository {
   static async getPendingReviewQuestions(): Promise<(QuestionWithOptions & { flag_reason: string; queue_id: string })[]> {
     const supabase = this.getClient();
 
-    const { data, error } = await supabase
-      .from('review_queue')
+    const { data, error } = await (supabase.from('review_queue') as any)
       .select(`
         id,
         flag_reason,
@@ -179,8 +172,7 @@ export class QuestionRepository {
     const supabase = this.getClient();
 
     // 1. Update question fields
-    const { error: qError } = await supabase
-      .from('questions')
+    const { error: qError } = await (supabase.from('questions') as any)
       .update({
         question_text: updates.questionText,
         correct_answer: updates.correctAnswer,
@@ -199,8 +191,7 @@ export class QuestionRepository {
     if (updates.options) {
       const letters: ('A' | 'B' | 'C' | 'D')[] = ['A', 'B', 'C', 'D'];
       for (const letter of letters) {
-        const { error: optError } = await supabase
-          .from('question_options')
+        const { error: optError } = await (supabase.from('question_options') as any)
           .update({ option_text: updates.options[letter] })
           .eq('question_id', questionId)
           .eq('option_letter', letter);
@@ -210,8 +201,7 @@ export class QuestionRepository {
     }
 
     // 3. Mark review queue entry as resolved
-    await supabase
-      .from('review_queue')
+    await (supabase.from('review_queue') as any)
       .update({ status: 'resolved' })
       .eq('question_id', questionId);
   }
@@ -221,8 +211,7 @@ export class QuestionRepository {
    */
   static async deleteQuestion(questionId: string): Promise<void> {
     const supabase = this.getClient();
-    const { error } = await supabase
-      .from('questions')
+    const { error } = await (supabase.from('questions') as any)
       .delete()
       .eq('id', questionId);
 

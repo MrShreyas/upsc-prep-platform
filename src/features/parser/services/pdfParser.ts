@@ -1,8 +1,4 @@
-import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
-import * as pdfjsWorker from "pdfjs-dist/legacy/build/pdf.worker.mjs";
 import type { ParsedMCQ } from "@/types";
-
-(globalThis as any).pdfjsWorker = pdfjsWorker;
 
 type QuestionOption = "A" | "B" | "C" | "D";
 
@@ -48,6 +44,10 @@ export class PDFParserService {
   ): Promise<ParsedMCQ[]> {
     try {
       if (onProgress) onProgress(10);
+
+      const pdfjsLib = (await import("pdfjs-dist/legacy/build/pdf.mjs")) as any;
+      const pdfjsWorker = (await import("pdfjs-dist/legacy/build/pdf.worker.mjs")) as any;
+      (globalThis as any).pdfjsWorker = pdfjsWorker;
 
       const loadingTask = pdfjsLib.getDocument({
         data: new Uint8Array(pdfBuffer),
@@ -129,7 +129,8 @@ export class PDFParserService {
                 [DocColumn.MOTIVATION]: [],
                 [DocColumn.LEVEL]: [],
                 [DocColumn.NATURE]: [],
-                [DocColumn.SOURCE]: []
+                [DocColumn.SOURCE]: [],
+                [DocColumn.UNKNOWN]: []
               };
               continue;
             }
@@ -178,6 +179,11 @@ export class PDFParserService {
         const cleanAnswer = (extractedAns.match(/[A-D]/) ? extractedAns.match(/[A-D]/)![0] : "A") as QuestionOption;
         const natureStr = row[DocColumn.NATURE].join(" ").toLowerCase();
         const levelStr = row[DocColumn.LEVEL].join(" ").toLowerCase();
+        const parsedNature: ParsedMCQ['nature'] = natureStr.includes("conceptual")
+          ? "conceptual"
+          : natureStr.includes("analytical")
+          ? "analytical"
+          : "factual";
         return {
           questionNumber: questionNo,
           sectionName: row[DocColumn.SECTION].join(" ").trim() || "General Studies",
@@ -186,7 +192,7 @@ export class PDFParserService {
           correctAnswer: cleanAnswer,
           explanation: fullExplanationText.trim() || "No explanation extracted.",
           difficulty: levelStr.includes("h") || levelStr.includes("difficult") ? "hard" : levelStr.includes("e") ? "easy" : "medium",
-          nature: natureStr, //.includes("conceptual") || bodyText.toLowerCase().includes("consider") ? "conceptual" : "factual",
+          nature: parsedNature,
           tags: this.generateTags(bodyText),
           parseConfidence: bodyText.length > 30 && extractedAns ? 1.0 : 0.6,
           needsManualReview: bodyText.length < 30 || !extractedAns
