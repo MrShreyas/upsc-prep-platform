@@ -1,3 +1,44 @@
+// -----------------------------
+// PDF.js polyfills for Vercel
+// -----------------------------
+
+if (typeof globalThis.DOMMatrix === "undefined") {
+  class DOMMatrixMock {
+    multiply() {
+      return this;
+    }
+
+    translate() {
+      return this;
+    }
+
+    scale() {
+      return this;
+    }
+
+    rotate() {
+      return this;
+    }
+
+    invertSelf() {
+      return this;
+    }
+  }
+
+  // @ts-ignore
+  globalThis.DOMMatrix = DOMMatrixMock;
+}
+
+if (typeof globalThis.ImageData === "undefined") {
+  // @ts-ignore
+  globalThis.ImageData = class ImageData {};
+}
+
+if (typeof globalThis.Path2D === "undefined") {
+  // @ts-ignore
+  globalThis.Path2D = class Path2D {};
+}
+
 import type { ParsedMCQ } from "@/types";
 
 type QuestionOption = "A" | "B" | "C" | "D";
@@ -51,9 +92,10 @@ export class PDFParserService {
 
       const loadingTask = pdfjsLib.getDocument({
         data: new Uint8Array(pdfBuffer),
-        useWorkerFetch: false,
+        disableFontFace: true,
         isEvalSupported: false,
-        useSystemFonts: true,
+        useSystemFonts: false,
+        useWorkerFetch: false,
       });
 
       const pdf = await loadingTask.promise;
